@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Charpoka AI Photo Editor</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#10131b;
+  color:white;
+  font-family:Arial,sans-serif;
+  padding:20px;
+}
+h1{text-align:center;color:#65e6a0}
+p{text-align:center;color:#bbb}
+.box{
+  background:#202635;
+  padding:18px;
+  border-radius:16px;
+  margin-top:20px;
+}
+button,.upload{
+  display:block;
+  width:100%;
+  padding:14px;
+  margin-top:12px;
+  border:0;
+  border-radius:10px;
+  background:#20b86b;
+  color:white;
+  font-size:16px;
+}
+img{
+  width:100%;
+  max-height:350px;
+  object-fit:contain;
+  margin-top:15px;
+}
+input[type=range]{width:100%}
+label{display:block;margin-top:18px}
+</style>
+</head>
+<body>
+
+<h1>🐞 Charpoka</h1>
+<p>AI Photo Editor | বাংলা ও English</p>
+
+<div class="box">
+<h3>ছবি নির্বাচন করুন</h3>
+<input type="file" id="upload" accept="image/*">
+<img id="preview" style="display:none">
+
+<label>Brightness</label>
+<input type="range" id="bright" min="50" max="200" value="100">
+
+<label>Contrast</label>
+<input type="range" id="contrast" min="50" max="200" value="100">
+
+<label>Saturation</label>
+<input type="range" id="saturate" min="0" max="200" value="100">
+
+<button onclick="resetEdit()">Reset</button>
+<button onclick="downloadImage()">Download Photo</button>
+</div>
+
+<script>
+const upload=document.getElementById("upload");
+const preview=document.getElementById("preview");
+let original=null;
+
+upload.onchange=function(){
+ const file=this.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=function(e){
+  original=e.target.result;
+  preview.src=original;
+  preview.style.display="block";
+  resetEdit();
+ };
+ reader.readAsDataURL(file);
+};
+
+function applyEdit(){
+ preview.style.filter=
+ `brightness(${bright.value}%) contrast(${contrast.value}%) saturate(${saturate.value}%)`;
+}
+
+bright.oninput=applyEdit;
+contrast.oninput=applyEdit;
+saturate.oninput=applyEdit;
+
+function resetEdit(){
+ bright.value=100;
+ contrast.value=100;
+ saturate.value=100;
+ applyEdit();
+}
+
+function downloadImage(){
+ if(!original){alert("Please select a photo first!");return;}
+ const canvas=document.createElement("canvas");
+ const ctx=canvas.getContext("2d");
+ const img=new Image();
+ img.onload=function(){
+  canvas.width=img.naturalWidth;
+  canvas.height=img.naturalHeight;
+  ctx.filter=preview.style.filter;
+  ctx.drawImage(img,0,0);
+  const link=document.createElement("a");
+  link.download="Charpoka-Edited.png";
+  link.href=canvas.toDataURL("image/png");
+  link.click();
+ };
+ img.src=original;
+}
+</script>
+</body>
+</html>
